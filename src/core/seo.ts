@@ -91,6 +91,16 @@ export function appStoreUrl(appId?: string): string | undefined {
     return `https://apps.apple.com/app/${appId}`;
 }
 
+// Safari's Smart App Banner. Accepts "id6757385646" or "6757385646".
+export function smartAppBannerMeta(appId?: string): { name: string; content: string } | undefined {
+    const numericId = appId?.replace(/^id/, "");
+    if (!numericId) {
+        return undefined;
+    }
+
+    return { name: "apple-itunes-app", content: `app-id=${numericId}` };
+}
+
 export function personJsonLd(language: SeoLanguage = "en"): Record<string, unknown> {
     const isPortuguese = language === "pt-br";
 

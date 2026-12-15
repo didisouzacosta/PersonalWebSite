@@ -6,6 +6,7 @@ import {
     breadcrumbJsonLd,
     getAppAlternates,
     resolveAppAssetUrl,
+    smartAppBannerMeta,
     softwareApplicationJsonLd,
     type SeoLanguage,
 } from "../../core/seo";
@@ -120,6 +121,10 @@ const videoTitle = video?.title ?? (
         ? `Vídeo do ${structuredAppName}`
         : `${structuredAppName} video`
 );
+const smartAppBanner = smartAppBannerMeta(appId);
+const pageMetas = smartAppBanner && !metas.some((meta) => meta.name === smartAppBanner.name)
+    ? [...metas, smartAppBanner]
+    : metas;
 const appStoreHref = appStoreUrl ?? (appId
     ? `https://apps.apple.com/us/app/video-ai-art-generator-maker/${appId}?itscg=30200&itsct=apps_box_badge&mttnsubad=6450398697`
     : undefined);
@@ -163,7 +168,7 @@ const videoJsonLd = youtubeEmbedUrl ? {
     title={pageTitle ?? title}
     favicon={favicon}
     description={description}
-    metas={metas}
+    metas={pageMetas}
     lang={lang}
     canonicalPath={currentPath}
     canonicalUrl={canonicalUrl}

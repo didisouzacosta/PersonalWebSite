@@ -1,7 +1,7 @@
 {
   "name": "personal-website",
   "type": "module",
-  "version": "4.2.52",
+  "version": "4.2.53",
   "engines": {
     "node": ">=22.12.0"
   },
