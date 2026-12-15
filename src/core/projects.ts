@@ -220,7 +220,7 @@ export const portfolioProjects: PortfolioProject[] = [
         resumeUrl: "https://adrianosouzacosta.com.br/apps/telepro/",
         imageUrl: appIconUrl("telepro"),
         tags: ["iOS App", "Video"],
-        isEnabled: false,
+        isEnabled: true,
         descriptions: {
             en: {
                 card: "Teleprompter camera",
