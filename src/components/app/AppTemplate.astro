@@ -114,6 +114,13 @@ const localizedScreenshots = screenshots.map((screenshot) => screenshot.placehol
 const realScreenshots = localizedScreenshots.filter(
     (screenshot): screenshot is AppScreenshotImage & { url: string } => !screenshot.placeholder,
 );
+// The gallery strip shows only the first screenshots; the lightbox still pages through all of them.
+const maxVisibleScreenshots = 6;
+const visibleScreenshots = localizedScreenshots.slice(0, maxVisibleScreenshots);
+const lightboxScreenshots = realScreenshots.map((screenshot) => ({
+    src: resolveAppAssetUrl(screenshot.url),
+    alt: screenshot.alt,
+}));
 const youtubeVideoId = video?.youtubeUrl ? getYouTubeVideoId(video.youtubeUrl) : undefined;
 const youtubeEmbedUrl = youtubeVideoId ? `https://www.youtube-nocookie.com/embed/${youtubeVideoId}` : undefined;
 const videoTitle = video?.title ?? (
@@ -126,7 +133,7 @@ const pageMetas = smartAppBanner && !metas.some((meta) => meta.name === smartApp
     ? [...metas, smartAppBanner]
     : metas;
 const appStoreHref = appStoreUrl ?? (appId
-    ? `https://apps.apple.com/us/app/video-ai-art-generator-maker/${appId}?itscg=30200&itsct=apps_box_badge&mttnsubad=6450398697`
+    ? `https://apps.apple.com/app/${appId}`
     : undefined);
 const appJsonLd = softwareApplicationJsonLd({
     name: structuredAppName,
@@ -288,7 +295,7 @@ const videoJsonLd = youtubeEmbedUrl ? {
         <section class="screenshots-section" aria-label="Screenshots">
             <ul class="screenshots">
                 {
-                    localizedScreenshots.map((screenshot, index) => (
+                    visibleScreenshots.map((screenshot) => (
                         <li>
                             <figure>
                                 {screenshot.placeholder ? (
@@ -308,7 +315,7 @@ const videoJsonLd = youtubeEmbedUrl ? {
                                         data-analytics-location="app-screenshots"
                                         data-analytics-label={screenshot.alt}
                                         data-analytics-project={structuredAppName.toLowerCase()}
-                                        data-lightbox-index={index}
+                                        data-lightbox-index={realScreenshots.indexOf(screenshot)}
                                     />
                                 )}
                                 {screenshot.caption && <figcaption>{screenshot.caption}</figcaption>}
@@ -317,7 +324,12 @@ const videoJsonLd = youtubeEmbedUrl ? {
                     ))
                 }
             </ul>
-            <dialog id="screenshot-lightbox" aria-label="Screenshot preview">
+            <dialog
+                id="screenshot-lightbox"
+                aria-label="Screenshot preview"
+                data-screenshots={JSON.stringify(lightboxScreenshots)}
+                data-analytics-project={structuredAppName.toLowerCase()}
+            >
                 <button id="lightbox-close" aria-label="Close preview" data-analytics-ignore="true">&#x2715;</button>
                 <button id="lightbox-prev" class="lightbox-nav lightbox-prev" aria-label="Previous screenshot" data-analytics-ignore="true">
                     <span aria-hidden="true">&#8249;</span>
@@ -669,18 +681,41 @@ const videoJsonLd = youtubeEmbedUrl ? {
         --screenshots-padding-right: calc(32px + var(--safe-area-right));
         display: flex;
         align-items: flex-start;
-        justify-content: center;
+        justify-content: flex-start;
         gap: 18px;
         max-width: 100%;
         margin: 0 auto;
-        overflow-x: clip;
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
         list-style: none;
         padding: 10px var(--screenshots-padding-right) 22px var(--screenshots-padding-left);
+        scroll-padding-inline-start: var(--screenshots-padding-left);
+        scroll-padding-inline-end: var(--screenshots-padding-right);
+        scroll-snap-type: x proximity;
         scrollbar-width: none;
+    }
+
+    /* Centered while everything fits; scrolls from the first screenshot once it overflows. */
+    .screenshots li:first-child {
+        margin-inline-start: auto;
+    }
+
+    .screenshots li:last-child {
+        margin-inline-end: auto;
     }
 
     .screenshots::-webkit-scrollbar {
         display: none;
+    }
+
+    /* Mouse and trackpad users get a slim scrollbar as a hint that the strip scrolls. */
+    @media (hover: hover) and (pointer: fine) {
+        .screenshots {
+            scrollbar-width: thin;
+            scrollbar-color: var(--border-strong) transparent;
+        }
     }
 
     .screenshots li {
@@ -1023,15 +1058,11 @@ const videoJsonLd = youtubeEmbedUrl ? {
         }
 
         .screenshots {
-            justify-content: flex-start;
             gap: 14px;
-            overflow-x: auto;
-            overscroll-behavior-x: contain;
             padding-right: var(--safe-page-padding-right);
             padding-left: var(--safe-page-padding-left);
             scroll-padding-inline-start: var(--safe-page-padding-left);
             scroll-padding-inline-end: var(--safe-page-padding-right);
-            scroll-snap-type: x proximity;
         }
 
         .screenshots li {
@@ -1090,6 +1121,8 @@ const videoJsonLd = youtubeEmbedUrl ? {
     const prevBtn = document.getElementById('lightbox-prev') as HTMLButtonElement | null;
     const nextBtn = document.getElementById('lightbox-next') as HTMLButtonElement | null;
     const screenshotImages = Array.from(document.querySelectorAll<HTMLImageElement>('.screenshots figure img'));
+    const lightboxScreenshots: { src: string; alt: string }[] = JSON.parse(dialog?.dataset.screenshots ?? "[]");
+    const analyticsProject = dialog?.dataset.analyticsProject;
     let currentScreenshotIndex = 0;
     let savedScrollPosition = { x: 0, y: 0 };
     let isPageScrollLocked = false;
@@ -1148,11 +1181,11 @@ const videoJsonLd = youtubeEmbedUrl ? {
 
     const updateLightboxControls = () => {
         if (prevBtn) prevBtn.disabled = currentScreenshotIndex === 0;
-        if (nextBtn) nextBtn.disabled = currentScreenshotIndex === screenshotImages.length - 1;
+        if (nextBtn) nextBtn.disabled = currentScreenshotIndex === lightboxScreenshots.length - 1;
     };
 
     const showScreenshot = (index: number, source: string) => {
-        const image = screenshotImages[index];
+        const image = lightboxScreenshots[index];
         if (!image) return;
 
         currentScreenshotIndex = index;
@@ -1168,25 +1201,25 @@ const videoJsonLd = youtubeEmbedUrl ? {
                 label: image.alt,
                 location: "app-screenshots",
                 source,
-                project_slug: image.dataset.analyticsProject,
+                project_slug: analyticsProject,
             });
         }
     };
 
     const moveScreenshot = (direction: 1 | -1, source: string) => {
-        if (screenshotImages.length === 0) return;
+        if (lightboxScreenshots.length === 0) return;
 
         const nextIndex = currentScreenshotIndex + direction;
-        if (nextIndex < 0 || nextIndex >= screenshotImages.length) return;
+        if (nextIndex < 0 || nextIndex >= lightboxScreenshots.length) return;
 
         showScreenshot(nextIndex, source);
         restoreScrollPosition();
     };
 
-    screenshotImages.forEach((img, index) => {
+    screenshotImages.forEach((img) => {
         img.addEventListener('click', () => {
             const image = img as HTMLImageElement;
-            showScreenshot(index, "open");
+            showScreenshot(Number(image.dataset.lightboxIndex ?? 0), "open");
             lockPageScroll();
             dialog.showModal();
             closeBtn?.focus({ preventScroll: true });

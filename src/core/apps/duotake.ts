@@ -58,7 +58,7 @@ export const duoTakeContent: Record<SeoLanguage, AppPageContent> = {
     en: {
         title: "Dual Camera: DuoTake",
         appId: "id6761627384",
-        appStoreUrl: "https://apps.apple.com/us/app/dual-camera-duotake/id6761627384",
+        appStoreUrl: "https://apps.apple.com/app/id6761627384",
         appName: "DuoTake",
         pageTitle: "Dual Camera: DuoTake",
         description: "Reaction & Teleprompter",
@@ -233,7 +233,7 @@ export const duoTakeContent: Record<SeoLanguage, AppPageContent> = {
     "pt-br": {
         title: "Câmera Dupla: DuoTake",
         appId: "id6761627384",
-        appStoreUrl: "https://apps.apple.com/br/app/dual-camera-duotake/id6761627384",
+        appStoreUrl: "https://apps.apple.com/app/id6761627384",
         appName: "DuoTake",
         pageTitle: "Câmera Dupla: DuoTake",
         description: "Reação e Teleprompter",
