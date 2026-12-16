@@ -73,7 +73,7 @@ export const portfolioProjects: PortfolioProject[] = [
     {
         name: "LoopSize",
         url: "/apps/loopsize/",
-        resumeUrl: "https://apps.apple.com/us/app/loopsize-ring-size-converter/id6749704116?itscg=30200&itsct=apps_box_badge&mttnsubad=6450398697",
+        resumeUrl: "https://apps.apple.com/app/id6749704116",
         imageUrl: appIconUrl("loopsize"),
         tags: ["iOS App", "Free"],
         isEnabled: true,
@@ -199,7 +199,7 @@ export const portfolioProjects: PortfolioProject[] = [
     {
         name: "PotionPals",
         url: "/apps/potionpals/",
-        resumeUrl: "https://adrianosouzacosta.com.br/apps/potionpals/",
+        resumeUrl: "https://apps.apple.com/app/id6819261640",
         imageUrl: appIconUrl("potionpals"),
         tags: ["iOS App", "Game"],
         isEnabled: true,
